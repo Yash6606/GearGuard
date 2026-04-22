@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+    <h1 class="fw-bold">Dashboard</h1>
+    <p class="text-secondary">Overview of maintenance operations</p>
+
+    <!-- KPI CARDS -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-md-3">
+            <div class="card bg-black text-light shadow">
+                <div class="card-body">
+                    <h6 class="text-secondary">⚙ Total Equipment</h6>
+                    <h2 class="fw-bold">{{ total_equipment }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-danger text-light shadow">
+                <div class="card-body">
+                    <h6>🚨 New Requests</h6>
+                    <h2 class="fw-bold">{{ new_requests }}</h2>
+                    <small>Needs attention</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark shadow">
+                <div class="card-body">
+                    <h6>🛠 In Progress</h6>
+                    <h2 class="fw-bold">{{ in_progress }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-light shadow">
+                <div class="card-body">
+                    <h6>✅ Completed</h6>
+                    <h2 class="fw-bold">{{ completed }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row g-4 mt-4">
+
+        <div class="col-md-6">
+            <div class="card bg-black text-light shadow">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold mb-3">📊 Maintenance Status Distribution</h5>
+                    <img src="{{ url_for('static', filename=status_chart) }}"
+                         class="img-fluid rounded"
+                         style="max-height:350px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card bg-black text-light shadow">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold mb-3">🛠 Preventive vs Corrective Requests</h5>
+                    <img src="{{ url_for('static', filename=type_chart) }}"
+                         class="img-fluid rounded"
+                         style="max-height:350px;">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card bg-black text-light shadow mt-4">
+        <div class="card-body">
+            <h5 class="fw-bold">⚡ Quick Actions</h5>
+
+            <a href="/kanban" class="btn btn-primary mt-2">➕ Create Maintenance Request</a>
+            <a href="/equipment" class="btn btn-info mt-2">⚙ Manage Equipment</a>
+            <a href="/teams" class="btn btn-success mt-2">👥 Manage Teams</a>
+            <a href="/monthly-report" class="btn btn-warning mt-2">📄 Download Monthly Report (PDF)</a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

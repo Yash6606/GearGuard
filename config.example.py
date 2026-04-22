@@ -1,0 +1,5 @@
+MYSQL_HOST = "localhost"
+MYSQL_USER = "your_database_user"
+MYSQL_PASSWORD = "your_database_password"
+MYSQL_DB = "gearguard_db"
+MYSQL_CURSORCLASS = "DictCursor"

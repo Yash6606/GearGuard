@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">⚙ Equipment</h2>
+
+        {% if session.role in ["Manager","Admin"] %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#equipmentModal">
+            ➕ Add Equipment
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- ================= MODAL ================= -->
+    <div class="modal fade" id="equipmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-light">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Equipment</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form method="POST">
+                    <div class="modal-body">
+
+                        <label class="form-label">Name</label>
+                        <input name="name" class="form-control" required>
+
+                        <label class="form-label mt-2">Serial No</label>
+                        <input name="serial_no" class="form-control" required>
+
+                        <label class="form-label mt-2">Department</label>
+                        <input name="department" class="form-control">
+
+                        <label class="form-label mt-2">Location</label>
+                        <input name="location" class="form-control">
+
+                        <label class="form-label mt-2">Team</label>
+                        <select name="team_id" class="form-select">
+                            {% for t in teams %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= EQUIPMENT LIST ================= -->
+    <div class="row g-4 mt-2">
+
+        {% for e in equipment %}
+        <div class="col-md-4">
+            <div class="card bg-black text-light shadow h-100">
+
+                <div class="card-body">
+                    <h5 class="fw-bold">{{ e.name }}</h5>
+
+                    <p class="mb-1 text-secondary">Serial: {{ e.serial_no }}</p>
+                    <p class="mb-1 text-secondary">Department: {{ e.department }}</p>
+                    <p class="mb-1 text-secondary">Location: {{ e.location }}</p>
+                    <p class="mb-1 text-secondary">Team: {{ e.team }}</p>
+
+                    {% if e.is_scrap %}
+                    <span class="badge bg-danger">SCRAPPED</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-dark border-secondary">
+
+                    <a href="/equipment/{{ e.id }}/maintenance" class="btn btn-info btn-sm w-100 mb-2">
+                        🛠 Maintenance
+                    </a>
+
+                    {% if session.role in ["Manager","Admin"] %}
+                    <form method="POST" action="/equipment/delete/{{ e.id }}">
+                        <button class="btn btn-danger btn-sm w-100">🗑 Remove</button>
+                    </form>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

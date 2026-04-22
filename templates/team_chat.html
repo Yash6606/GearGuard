@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">💬 {{ team.name }} - System Chat</h2>
+        <div>
+            <a href="/teams" class="btn btn-secondary">🔙 Back to Teams</a>
+            {% if session.role in ["Manager", "Admin"] %}
+            <form method="POST" action="/teams/{{ team.id }}/clear-chat" class="d-inline" onsubmit="return confirm('Are you sure you want to clear all messages?');">
+                <button type="submit" class="btn btn-danger">🗑 Clear Chat</button>
+            </form>
+            <form method="POST" action="/teams/{{ team.id }}/trigger-eod" class="d-inline">
+                <button type="submit" class="btn btn-primary">🔔 Trigger End of Day Summary</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card bg-black text-light shadow">
+        <div class="card-body" style="height: 60vh; overflow-y: auto; display: flex; flex-direction: column;">
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="mb-3">
+                    <div class="d-inline-block p-3 rounded" style="background-color: #333; max-width: 75%;">
+                        <strong>🤖 System</strong> <small class="text-muted ms-2">{{ msg.created_at }}</small>
+                        <p class="mb-0 mt-1" style="white-space: pre-wrap;">{{ msg.message }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center text-secondary my-auto">
+                    <h5>No messages yet.</h5>
+                    <p>System messages will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+        <div class="card-footer bg-dark border-secondary text-center text-muted">
+            <small>Only the system can send messages in this chat.</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">🛠 Maintenance: {{ equipment.name }}</h2>
+        <a href="/equipment" class="btn btn-secondary">⬅ Back</a>
+    </div>
+
+    {% if requests|length == 0 %}
+        <div class="alert alert-warning">
+            No maintenance requests for this equipment.
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        {% for r in requests %}
+        <div class="col-md-4">
+            <div class="card bg-black text-light shadow h-100">
+
+                <div class="card-body">
+                    <h5 class="fw-bold">{{ r.title }}</h5>
+
+                    <p class="mb-1 text-secondary">Status: <b>{{ r.status }}</b></p>
+                    <p class="mb-1 text-secondary">Priority: <b>{{ r.priority }}</b></p>
+
+                    {% if r.completed_at %}
+                        <p class="mb-1 text-secondary">Completed At: {{ r.completed_at }}</p>
+                    {% else %}
+                        <p class="mb-1 text-secondary">Completed At: Not yet</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

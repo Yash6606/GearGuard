@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">📅 Maintenance Calendar</h2>
+        <a href="/kanban" class="btn btn-primary">➕ Create Request</a>
+    </div>
+
+    <div class="card bg-black text-light shadow">
+        <div class="card-body">
+            <!-- Legend -->
+            <div class="mb-3 d-flex gap-3">
+                <span class="badge" style="background-color: #dc3545; color: white;">Preventive (Pending)</span>
+                <span class="badge" style="background-color: #ffc107; color: black;">Corrective (Pending)</span>
+                <span class="badge" style="background-color: #198754; color: white;">Completed</span>
+            </div>
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            events: '/api/calendar_events',
+        });
+
+        calendar.render();
+    });
+</script>
+
+<style>
+    /* Make calendar dark mode friendly */
+    .fc-theme-standard td, .fc-theme-standard th {
+        border-color: #444;
+    }
+    .fc-theme-standard .fc-scrollgrid {
+        border-color: #444;
+    }
+    .fc .fc-toolbar-title {
+        color: #fff;
+    }
+    .fc-col-header-cell-cushion, .fc-daygrid-day-number {
+        color: #ddd;
+        text-decoration: none;
+    }
+    .fc-col-header-cell-cushion:hover, .fc-daygrid-day-number:hover {
+        color: #fff;
+    }
+    .fc-day-today {
+        background-color: #222 !important;
+    }
+    .fc-event {
+        cursor: pointer;
+        border: none;
+        padding: 2px 4px;
+        margin-bottom: 2px;
+    }
+</style>
+
+{% endblock %}

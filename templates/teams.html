@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">👥 Maintenance Teams</h2>
+
+        {% if session.role in ["Manager","Admin"] %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#teamModal">
+            ➕ Add Team
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- ================= ADD TEAM MODAL ================= -->
+    <div class="modal fade" id="teamModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-light">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Team</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form method="POST" action="/teams/add">
+                    <div class="modal-body">
+
+                        <label class="form-label">Team Name</label>
+                        <input type="text" name="team_name" class="form-control" required>
+
+                        <label class="form-label mt-2">Description</label>
+                        <input type="text" name="description" class="form-control">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TEAM GRID ================= -->
+    <div class="row g-4 mt-2">
+
+        {% for t in teams %}
+        <div class="col-md-4">
+            <div class="card bg-black text-light shadow h-100">
+
+                <div class="card-body">
+                    <h5 class="fw-bold">{{ t.name }}</h5>
+                    <p class="text-secondary">{{ t.description or "—" }}</p>
+
+                    <h6 class="fw-bold">Members:</h6>
+                    <ul class="list-group list-group-flush">
+
+                        {% for m in members if m.team_id == t.id %}
+                        <li class="list-group-item bg-dark text-light d-flex justify-content-between align-items-center">
+                            {{ m.name }}
+
+                            {% if session.role in ["Manager","Admin"] %}
+                            <form method="POST" action="/teams/remove-member" class="m-0">
+                                <input type="hidden" name="team_id" value="{{ t.id }}">
+                                <input type="hidden" name="user_id" value="{{ m.user_id }}">
+                                <button class="btn btn-danger btn-sm">✖</button>
+                            </form>
+                            {% endif %}
+                        </li>
+                        {% else %}
+                        <li class="list-group-item bg-dark text-secondary">No members</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if session.role in ["Manager","Admin"] %}
+                <div class="card-footer bg-dark border-secondary">
+
+                    <a href="/teams/{{ t.id }}/chat" class="btn btn-warning btn-sm w-100 mb-2">💬 Team Chat</a>
+
+                    <button class="btn btn-info btn-sm w-100 mb-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#memberModal{{ t.id }}">
+                        ➕ Add Member
+                    </button>
+
+                    <form method="POST" action="/teams/delete/{{ t.id }}">
+                        <button class="btn btn-danger btn-sm w-100">🗑 Delete Team</button>
+                    </form>
+
+                </div>
+                {% else %}
+                <div class="card-footer bg-dark border-secondary">
+                    <a href="/teams/{{ t.id }}/chat" class="btn btn-warning btn-sm w-100">💬 Team Chat</a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- ================= ADD MEMBER MODAL ================= -->
+        <div class="modal fade" id="memberModal{{ t.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content bg-dark text-light">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Member to {{ t.name }}</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form method="POST" action="/teams/add-member">
+                        <div class="modal-body">
+
+                            <input type="hidden" name="team_id" value="{{ t.id }}">
+
+                            <label class="form-label">Select Technician</label>
+                            <select name="user_id" class="form-select" required>
+                                <option value="">-- Select --</option>
+                                {% for u in users %}
+                                <option value="{{ u.id }}">{{ u.name }}</option>
+                                {% endfor %}
+                            </select>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-success">Add</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold">🛠 Maintenance Requests</h2>
+            <p class="text-secondary">Create, track, and manage maintenance work</p>
+        </div>
+
+        {% if session.role in ["Employee","Technician","Manager","Admin"] %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#reqModal">
+            ➕ Add Request
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- ================= MODAL ================= -->
+    <div class="modal fade" id="reqModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-light">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Maintenance Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form method="POST">
+                    <div class="modal-body">
+
+                        <label class="form-label">Title</label>
+                        <input type="text" name="title" class="form-control" required>
+
+                        <label class="form-label mt-2">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="Corrective">Corrective</option>
+                            <option value="Preventive">Preventive</option>
+                        </select>
+
+                        <label class="form-label mt-2">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                        </select>
+
+                        <label class="form-label mt-2">Equipment</label>
+                        <select name="equipment_id" class="form-select" required>
+                            {% for e in equipment %}
+                            <option value="{{ e.id }}">{{ e.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <label class="form-label mt-2">Team</label>
+                        <select name="team_id" class="form-select" required>
+                            {% for t in teams %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        {% if session.role in ["Technician","Manager","Admin"] %}
+                        <label class="form-label mt-2">Assign Technician (optional)</label>
+                        <select name="technician_id" class="form-select">
+                            <option value="">-- None --</option>
+                            {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% endif %}
+
+                        <label class="form-label mt-2">Scheduled Date (Preventive)</label>
+                        <input type="date" name="scheduled_date" value="{{ selected_date }}" class="form-control">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Create</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= KANBAN BOARD ================= -->
+    <div class="row g-3 mt-3">
+
+        {% for col in ['New','In Progress','Repaired','Scrap'] %}
+        <div class="col-md-3">
+
+            <div class="card bg-black text-light shadow">
+                <div class="card-header text-center fw-bold text-info">
+                    {{ col }}
+                </div>
+
+                <div class="card-body" style="min-height:450px;">
+
+                    {% for r in requests if r.status == col %}
+                    <div class="card bg-dark text-light mb-3 border-secondary">
+                        <div class="card-body">
+
+                            <h6 class="fw-bold">{{ r.title }}</h6>
+                            <p class="text-secondary mb-1">{{ r.equipment }}</p>
+
+                            {% if r.technician %}
+                            <small class="text-info">Technician: {{ r.technician }}</small><br>
+                            {% endif %}
+
+                            <small class="text-warning">Priority: {{ r.priority }}</small>
+
+                            <div class="mt-3">
+
+                                {% if col == 'New' %}
+                                    {% if session.role in ['Technician','Manager','Admin'] %}
+                                    <form method="POST" action="/request/start/{{ r.id }}">
+                                        <button class="btn btn-primary btn-sm w-100">Start</button>
+                                    </form>
+                                    {% endif %}
+
+                                {% elif col == 'In Progress' %}
+                                    {% if session.role in ['Technician','Manager','Admin'] %}
+                                    <form method="POST" action="/request/complete/{{ r.id }}" class="mb-2">
+                                        <button class="btn btn-success btn-sm w-100">Complete</button>
+                                    </form>
+
+                                    <form method="POST" action="/request/scrap/{{ r.id }}">
+                                        <button class="btn btn-danger btn-sm w-100">Scrap</button>
+                                    </form>
+                                    {% endif %}
+
+                                {% elif col == 'Repaired' or col == 'Scrap' %}
+                                    {% if session.role in ['Manager','Admin'] %}
+                                    <form method="POST" action="/request/delete/{{ r.id }}">
+                                        <button class="btn btn-danger btn-sm w-100">Remove</button>
+                                    </form>
+                                    {% endif %}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
